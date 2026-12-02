@@ -41,7 +41,6 @@ export default function SolarStreetLightDashboard() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [loginModalOpen, setLoginModalOpen] = useState(false);
 
-  const [selectedProject, setSelectedProject] = useState("All");
   const [selectedVillage, setSelectedVillage] = useState("All");
   const [searchTerm, setSearchTerm] = useState("");
   const [onlyDuplicates, setOnlyDuplicates] = useState(false);
@@ -53,7 +52,10 @@ export default function SolarStreetLightDashboard() {
 
   const checkAdminSession = useCallback(async () => {
     try {
-      const res = await fetch("/api/auth/me", { cache: "no-store" });
+      const res = await fetch("/api/auth/me", {
+        cache: "no-store",
+        credentials: "same-origin",
+      });
       const data = await res.json();
       setIsAdmin(Boolean(data.isAdmin));
     } catch {
@@ -119,22 +121,11 @@ export default function SolarStreetLightDashboard() {
   };
 
   const villages = useMemo(() => {
-    const projectSites =
-      selectedProject === "All"
-        ? sites
-        : sites.filter((s) => s.project === selectedProject);
-    return ["All", ...Array.from(new Set(projectSites.map((s) => s.village)))];
-  }, [sites, selectedProject]);
-
-  useEffect(() => {
-    setSelectedVillage("All");
-  }, [selectedProject]);
+    return ["All", ...Array.from(new Set(sites.map((s) => s.village)))];
+  }, [sites]);
 
   const filteredSites = useMemo(() => {
     return sites.filter((site) => {
-      if (selectedProject !== "All" && site.project !== selectedProject) {
-        return false;
-      }
       if (selectedVillage !== "All" && site.village !== selectedVillage) {
         return false;
       }
@@ -151,7 +142,7 @@ export default function SolarStreetLightDashboard() {
       }
       return true;
     });
-  }, [sites, selectedProject, selectedVillage, onlyDuplicates, searchTerm]);
+  }, [sites, selectedVillage, onlyDuplicates, searchTerm]);
 
   // Village Progress Stats
   const villageStats = useMemo(() => {
@@ -201,7 +192,7 @@ export default function SolarStreetLightDashboard() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `suryasangam-solar-sites-${selectedProject.toLowerCase()}.csv`;
+    link.download = "suryasangam-prayagraj-solar-sites.csv";
     link.click();
     URL.revokeObjectURL(url);
   };
@@ -229,10 +220,10 @@ export default function SolarStreetLightDashboard() {
             </div>
             <div>
               <h1 className="text-lg sm:text-xl font-extrabold tracking-tight">
-                Surya Sangam – Solar Street Light Dashboard
+                Surya Sangam – Prayagraj Solar Street Light Project
               </h1>
               <p className="text-xs text-slate-300">
-                Live Field Survey Monitoring · Aurangabad &amp; Prayagraj
+                Live Field Survey &amp; Installation Monitoring · Prayagraj
               </p>
             </div>
           </div>
@@ -286,25 +277,13 @@ export default function SolarStreetLightDashboard() {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-        {/* Project Switcher & View Tabs */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-          <div className="flex flex-wrap items-center gap-2">
-            {["All", "Aurangabad", "Prayagraj"].map((proj) => (
-              <button
-                key={proj}
-                onClick={() => setSelectedProject(proj)}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
-                  selectedProject === proj
-                    ? "bg-[#07355e] text-white shadow-sm"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                }`}
-              >
-                {proj === "All" ? "All Projects" : `${proj} Project`}
-              </button>
-            ))}
+        {/* View Tabs */}
+        <div className="flex items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <div className="text-xs font-bold uppercase tracking-wider text-[#07355e]">
+            Prayagraj District · Live Survey Overview
           </div>
 
-          <div className="flex items-center gap-2 bg-slate-100 p-1 rounded-xl self-start md:self-auto">
+          <div className="flex items-center gap-2 bg-slate-100 p-1 rounded-xl">
             <button
               onClick={() => setActiveTab("overview")}
               className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${

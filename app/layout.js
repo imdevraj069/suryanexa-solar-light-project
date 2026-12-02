@@ -1,9 +1,9 @@
 import "./globals.css";
 
 export const metadata = {
-  title: "Surya Sangam – Solar Street Light Project Dashboard",
+  title: "Surya Sangam – Prayagraj Solar Street Light Project",
   description:
-    "Dynamic geospatial monitoring dashboard for Solar High Mast & Street Light Projects in Aurangabad and Prayagraj.",
+    "Dynamic geospatial monitoring dashboard for the Prayagraj Solar Street Light Project.",
 };
 
 export default function RootLayout({ children }) {

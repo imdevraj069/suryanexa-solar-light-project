@@ -63,10 +63,8 @@ export async function GET() {
         const hasValidCoords = !isNaN(lat) && !isNaN(lng);
 
         const images = normalizeDriveImages(rawPhotos);
-        const project = detectProject(village, lat, lng);
-        const siteId = `SSL-${project.slice(0, 3).toUpperCase()}-${String(
-          index + 1
-        ).padStart(3, "0")}`;
+        const project = "Prayagraj";
+        const siteId = `SSL-PRY-${String(index + 1).padStart(3, "0")}`;
 
         const siteOverride = overrides.sites?.[siteId] || {};
 

@@ -97,43 +97,15 @@ export default function SurveyMap({
         popupAnchor: [0, -24],
       });
 
-      const thumb = site.images?.[0]?.thumbnailUrl;
-      const popup = document.createElement("div");
-      popup.className = "min-w-[260px] p-1 text-left";
-      popup.innerHTML = `
-        <div class="flex items-center justify-between gap-2 mb-1">
-          <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#07355e] text-white">${site.siteId}</span>
-          <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${site.lifecycleStatus}</span>
-        </div>
-        <b class="block text-sm text-slate-900 mb-1">${site.village}</b>
-        ${
-          thumb
-            ? `<img src="${thumb}" alt="${site.village}" class="w-full h-32 object-cover rounded-lg mb-2 border border-slate-200" />`
-            : ""
-        }
-        <p class="text-xs text-slate-600 mb-2 line-clamp-2">${site.remarks}</p>
-        <div class="flex gap-1.5">
-          <button data-action="details" class="flex-1 rounded-lg bg-[#07355e] px-2.5 py-1.5 text-xs font-bold text-white hover:bg-[#0a4a7f]">Details</button>
-          <a href="${site.gmapsLink}" target="_blank" rel="noreferrer" class="flex-1 text-center rounded-lg bg-blue-600 px-2.5 py-1.5 text-xs font-bold text-white hover:bg-blue-700">Maps</a>
-        </div>
-      `;
-
-      popup
-        .querySelector('[data-action="details"]')
-        .addEventListener("click", () => onOpenDetails(site));
-
-      const marker = L.marker([site.lat, site.lng], { icon: pinIcon })
-        .bindPopup(popup, {
-          minWidth: 270,
-          maxWidth: 320,
-          autoPan: true,
-        })
-        .addTo(map);
+      const marker = L.marker([site.lat, site.lng], { icon: pinIcon }).addTo(
+        map
+      );
 
       marker.on("click", () => {
         suppressPopupCloseRef.current = true;
         map.setView([site.lat, site.lng], 14, { animate: true });
         onSelectSite(site);
+        onOpenDetails(site);
         setTimeout(() => {
           suppressPopupCloseRef.current = false;
         }, 100);
