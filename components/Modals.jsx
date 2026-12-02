@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import {
   X,
   MapPin,
@@ -9,7 +10,116 @@ import {
   Clock,
   ChevronLeft,
   ChevronRight,
+  Lock,
 } from "lucide-react";
+
+export function AdminLoginModal({ isOpen, onClose, onLoginSuccess }) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  if (!isOpen) return null;
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setError(data.message || "Invalid credentials");
+        return;
+      }
+      onLoginSuccess();
+      onClose();
+    } catch {
+      setError("Login failed. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+      onClick={onClose}
+    >
+      <div
+        className="bg-white rounded-3xl max-w-md w-full p-6 md:p-8 shadow-2xl border border-slate-100 relative"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          onClick={onClose}
+          className="absolute top-5 right-5 p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
+        >
+          <X className="w-5 h-5" />
+        </button>
+
+        <div className="flex items-center gap-3 mb-4">
+          <div className="w-10 h-10 rounded-xl bg-[#07355e] text-[#f3bc1c] flex items-center justify-center">
+            <Lock className="w-5 h-5" />
+          </div>
+          <div>
+            <h2 className="text-lg font-extrabold text-slate-900">
+              Admin Management Login
+            </h2>
+            <p className="text-xs text-slate-500">
+              Sign in to update site statuses, flags, and village targets.
+            </p>
+          </div>
+        </div>
+
+        {error && (
+          <div className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
+              Admin Email
+            </label>
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="admin@suryasangam.com"
+              className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
+              Password
+            </label>
+            <input
+              type="password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••"
+              className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full py-2.5 rounded-xl bg-[#07355e] hover:bg-[#0a4a7f] text-white font-bold text-sm transition disabled:opacity-60"
+          >
+            {loading ? "Signing in..." : "Sign In as Admin"}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
 
 export function SiteDetailModal({ site, onClose, onOpenLightbox }) {
   if (!site) return null;
@@ -50,7 +160,7 @@ export function SiteDetailModal({ site, onClose, onOpenLightbox }) {
             ) : (
               <Clock className="w-3.5 h-3.5" />
             )}
-            {site.verificationStatus}
+            {site.lifecycleStatus || site.verificationStatus}
           </span>
         </div>
 
@@ -101,7 +211,6 @@ export function SiteDetailModal({ site, onClose, onOpenLightbox }) {
           </div>
         )}
 
-        {/* Photos */}
         <div className="mt-6">
           <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider mb-3">
             Geotagged Site Photographs ({site.images?.length || 0})

@@ -6,6 +6,13 @@ import "leaflet/dist/leaflet.css";
 
 const DEFAULT_CENTER = [20.514, 75.8];
 
+const STATUS_COLORS = {
+  Surveyed: "#f59e0b",
+  "Material Dispatched": "#2563eb",
+  Installed: "#10b981",
+  Commissioned: "#047857",
+};
+
 export default function SurveyMap({
   sites,
   activeSite,
@@ -71,33 +78,32 @@ export default function SurveyMap({
     };
   }, [onClearSelection]);
 
-  // Update markers whenever filtered sites change
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
 
-    // Clear existing markers
     Object.values(markersRef.current).forEach((m) => m.remove());
     markersRef.current = {};
-
-    const pinIcon = L.divIcon({
-      className: "custom-solar-pin",
-      html: "<div class='red-marker-pin' title='Survey location'></div>",
-      iconSize: [24, 24],
-      iconAnchor: [12, 24],
-      popupAnchor: [0, -24],
-    });
 
     const validSites = sites.filter((s) => s.lat !== null && s.lng !== null);
 
     validSites.forEach((site) => {
+      const pinColor = STATUS_COLORS[site.lifecycleStatus] || "#f59e0b";
+      const pinIcon = L.divIcon({
+        className: "custom-solar-pin",
+        html: `<div style="width:24px;height:24px;border-radius:50% 50% 50% 0;background:${pinColor};border:3px solid #07355e;transform:rotate(-45deg);box-shadow:0 4px 10px rgba(0,0,0,0.3);" title="${site.lifecycleStatus}"></div>`,
+        iconSize: [24, 24],
+        iconAnchor: [12, 24],
+        popupAnchor: [0, -24],
+      });
+
       const thumb = site.images?.[0]?.thumbnailUrl;
       const popup = document.createElement("div");
       popup.className = "min-w-[260px] p-1 text-left";
       popup.innerHTML = `
         <div class="flex items-center justify-between gap-2 mb-1">
           <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#07355e] text-white">${site.siteId}</span>
-          <span class="text-[11px] font-semibold text-amber-700">${site.project}</span>
+          <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${site.lifecycleStatus}</span>
         </div>
         <b class="block text-sm text-slate-900 mb-1">${site.village}</b>
         ${
@@ -142,7 +148,6 @@ export default function SurveyMap({
     }
   }, [sites, onOpenDetails, onSelectSite]);
 
-  // Pan to active site when selected from table
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !activeSite) return;
@@ -154,9 +159,23 @@ export default function SurveyMap({
   }, [activeSite]);
 
   return (
-    <div
-      ref={elementRef}
-      className="w-full h-[460px] rounded-2xl border border-slate-200 shadow-sm z-0 overflow-hidden"
-    />
+    <div className="relative">
+      <div
+        ref={elementRef}
+        className="w-full h-[460px] rounded-2xl border border-slate-200 shadow-sm z-0 overflow-hidden"
+      />
+      {/* Map Legend */}
+      <div className="absolute bottom-3 left-3 z-[400] bg-white/95 backdrop-blur-sm px-3 py-2 rounded-xl border border-slate-200 shadow-md flex flex-wrap items-center gap-3 text-[11px] font-semibold text-slate-700">
+        {Object.entries(STATUS_COLORS).map(([label, color]) => (
+          <span key={label} className="inline-flex items-center gap-1.5">
+            <span
+              className="w-3 h-3 rounded-full border border-[#07355e]"
+              style={{ backgroundColor: color }}
+            />
+            {label}
+          </span>
+        ))}
+      </div>
+    </div>
   );
 }
